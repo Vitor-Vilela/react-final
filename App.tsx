@@ -1,45 +1,49 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import React from 'react';
+import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  AuthProvider,
+  useAuth,
+} from './src/infrastructure/context/AuthContext';
+import { MoviesProvider } from './src/infrastructure/context/MoviesContext';
+import AuthStack from './src/presentation/navigation/AuthStack';
+import AppTabs from './src/presentation/navigation/AppTabs';
+import { ActivityIndicator, View } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import colors from './src/presentation/theme/colors';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+function RootNavigator() {
+  const { currentUser, loading } = useAuth();
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+  if (loading) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundColor: colors.background,
+        }}
+      >
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  return currentUser ? <AppTabs /> : <AuthStack />;
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
+export default function App() {
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <AuthProvider>
+      <MoviesProvider>
+        <SafeAreaProvider
+          style={{ flex: 1, backgroundColor: colors.background }}
+        >
+          <NavigationContainer theme={DarkTheme}>
+            <RootNavigator />
+          </NavigationContainer>
+        </SafeAreaProvider>
+      </MoviesProvider>
+    </AuthProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
